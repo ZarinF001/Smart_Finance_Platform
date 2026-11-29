@@ -19,6 +19,7 @@ import BudgetsPage from '../pages/BudgetsPage.jsx';
 import SavingsGoalsPage from '../pages/SavingsGoalsPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import ChangePasswordPage from '../pages/ChangePasswordPage.jsx';
+import AssistantPage from '../pages/AssistantPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
 export const AppRoutes = () => {
@@ -49,6 +50,7 @@ export const AppRoutes = () => {
           <Route path="/goals" element={<SavingsGoalsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
         </Route>
       </Route>
 

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -11,6 +11,7 @@ import {
   KeyRound,
   LogOut,
   WalletCards,
+  Bot,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -58,6 +59,11 @@ export const DashboardSidebar = ({ isOpen, onClose }) => {
           name: 'Budgets',
           path: '/budgets',
           icon: PieChart,
+        },
+        {
+          name: 'AI Assistant',
+          path: '/assistant',
+          icon: Bot,
         },
         {
           name: 'Savings Goals',
