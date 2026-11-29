@@ -12,6 +12,7 @@ import {
   LogOut,
   WalletCards,
   Bot,
+  BarChart3,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -69,6 +70,11 @@ export const DashboardSidebar = ({ isOpen, onClose }) => {
           name: 'Savings Goals',
           path: '/goals',
           icon: Target,
+        },
+        {
+          name: 'Financial Analysis',
+          path: '/analysis',
+          icon: BarChart3,
         },
       ],
     },

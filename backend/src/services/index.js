@@ -5,6 +5,7 @@ export { expenseService } from './expense.service.js';
 export { transactionService } from './transaction.service.js';
 export { assistantService } from './assistant.service.js';
 export { forecastService } from './forecast.service.js';
+export { analysisService } from './analysis.service.js';
 
 export default {
   authService: (await import('./auth.service.js')).authService,
@@ -14,4 +15,5 @@ export default {
   transactionService: (await import('./transaction.service.js')).transactionService,
   assistantService: (await import('./assistant.service.js')).assistantService,
   forecastService: (await import('./forecast.service.js')).forecastService,
+  analysisService: (await import('./analysis.service.js')).analysisService,
 };
