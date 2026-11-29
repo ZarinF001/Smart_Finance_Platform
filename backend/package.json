@@ -10,6 +10,7 @@
     "seed:admin": "node src/scripts/seedAdmin.js",
     "test:auth": "node src/scripts/verifyAuth.js",
     "test:forecast": "node --test src/scripts/forecast.test.js",
+    "test:analysis": "node src/scripts/verifyModule3Member1.js",
     "test:transactions": "node src/scripts/verifyTransactions.js",
     "test:budgets": "node src/scripts/verifyModule2BudgetsSavings.js",
     "test:master": "node src/scripts/verifyMasterModules1And2.js",
