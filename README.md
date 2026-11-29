@@ -455,6 +455,26 @@ Module 2 provides complete RESTful endpoints for monthly category budgets with d
 
 ---
 
+## AI Expense Forecast & Assistant
+
+The authenticated `/api/assistant/forecast` endpoint estimates month-end spending by category using the last three complete months and the current month's pace. The authenticated assistant endpoints are:
+
+- `POST /api/assistant/chat` — answers finance questions and prepares an income/expense draft.
+- `POST /api/assistant/confirm` — saves the reviewed draft after explicit confirmation.
+
+To enable Gemini, create a key in [Google AI Studio](https://aistudio.google.com/apikey), then put it directly in `backend/.env` (never in frontend variables or source code):
+
+```env
+GEMINI_API_KEY=your_private_key
+GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+```
+
+The primary model is Gemini 4 Hydrogen; if it returns a temporary 503 high-demand response, the backend retries with Gemini 3.5 Flash-Lite. Restart the backend after changing the environment file. Model availability and free-tier quotas can change; choose a model currently marked as available on the free tier in AI Studio. The assistant sends the user's prompt and aggregated monthly income/spending/budget data to Gemini. The current Gemini API terms include age-related eligibility requirements; verify them before enabling this for users who may be under 18. Free-tier data handling is subject to Google's terms; use synthetic data for demos unless users have been properly informed and have consented. Do not send passwords, account numbers, or other sensitive identifiers. The chatbot does not write income or expense records until the user confirms the displayed draft.
+
+The local forecasting calculation can be tested without MongoDB or a Gemini key with `cd backend; npm run test:forecast`.
+
+---
 ## 📌 Phase Roadmap
 
 - [x] **Phase 1: Project Setup and Architecture**

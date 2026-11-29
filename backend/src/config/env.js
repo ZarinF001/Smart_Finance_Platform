@@ -39,6 +39,10 @@ const envSchema = z.object({
   ADMIN_NAME: z.string().default('System Admin'),
   ADMIN_EMAIL: z.string().email().default('admin@personalfinance.local'),
   ADMIN_PASSWORD: z.string().min(8).default('Admin@123456'),
+
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-4-hydrogen'),
+  GEMINI_FALLBACK_MODEL: z.string().default('gemini-3.5-flash-lite'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
