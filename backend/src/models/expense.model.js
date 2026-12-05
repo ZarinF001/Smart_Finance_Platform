@@ -40,6 +40,11 @@ const expenseSchema = new mongoose.Schema(
       },
       default: 'cash',
     },
+    createdVia: {
+      type: String,
+      enum: ['manual', 'ai'],
+      default: 'manual',
+    },
   },
   {
     timestamps: true,

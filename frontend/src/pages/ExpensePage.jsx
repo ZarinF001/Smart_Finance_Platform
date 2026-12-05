@@ -441,6 +441,9 @@ export const ExpensePage = () => {
                     <th scope="col" className="px-5 py-3">
                       Description
                     </th>
+                    <th scope="col" className="px-5 py-3">
+                      Added By
+                    </th>
                     <th scope="col" className="px-5 py-3 text-right">
                       Amount
                     </th>
@@ -482,6 +485,10 @@ export const ExpensePage = () => {
                           {item.description || (
                             <span className="text-slate-400 italic">No description</span>
                           )}
+                        </td>
+
+                        <td className="px-5 py-3.5 whitespace-nowrap text-slate-600">
+                          {item.createdVia === 'ai' ? 'Added by AI' : 'Manually'}
                         </td>
 
                         <td className="px-5 py-3.5 whitespace-nowrap text-right font-semibold text-rose-600 tabular-nums">
@@ -543,6 +550,10 @@ export const ExpensePage = () => {
                         </p>
                       </div>
                     </div>
+
+                    <p className="text-xs text-slate-500">
+                      Added by: {item.createdVia === 'ai' ? 'Added by AI' : 'Manually'}
+                    </p>
 
                     {item.description && (
                       <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2 rounded-lg">

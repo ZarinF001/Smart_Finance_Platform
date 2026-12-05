@@ -78,11 +78,42 @@ const requestGemini = async (model, payload) => {
     if (error.name === 'TimeoutError' || error.name === 'AbortError') {
       const timeoutError = new Error('Gemini request timed out. Please try again.');
       timeoutError.statusCode = 504;
+      timeoutError.retryable = true;
       throw timeoutError;
     }
-    throw new Error('Could not connect to Gemini. Check the backend network connection and try again.');
+    const connectionError = new Error(
+      'Could not connect to Gemini. Check the backend network connection and try again.'
+    );
+    connectionError.retryable = true;
+    throw connectionError;
   }
   return { response, result: await readResponseJson(response) };
+};
+
+const isRetryableResponse = (status) =>
+  status === 408 || status === 429 || status >= 500;
+
+export const requestGeminiWithFallback = async (models, payload) => {
+  if (models.length === 0) {
+    throw new Error('No Gemini models are configured.');
+  }
+
+  for (let index = 0; index < models.length; index += 1) {
+    try {
+      const attempt = await requestGemini(models[index], payload);
+      if (
+        attempt.response.ok ||
+        !isRetryableResponse(attempt.response.status) ||
+        index === models.length - 1
+      ) {
+        return attempt;
+      }
+    } catch (error) {
+      if (!error.retryable || index === models.length - 1) {
+        throw error;
+      }
+    }
+  }
 };
 
 class AssistantService {
@@ -133,12 +164,7 @@ class AssistantService {
       generationConfig: { temperature: 0.3, maxOutputTokens: 512 },
     };
     const models = [...new Set([env.GEMINI_MODEL, env.GEMINI_FALLBACK_MODEL].filter(Boolean))];
-    let response;
-    let result;
-    for (let index = 0; index < models.length; index += 1) {
-      ({ response, result } = await requestGemini(models[index], requestBody));
-      if (response.ok || response.status !== 503 || index === models.length - 1) break;
-    }
+    const { response, result } = await requestGeminiWithFallback(models, requestBody);
 
     if (!response.ok) {
       const error = new Error(
@@ -189,8 +215,8 @@ class AssistantService {
     const schema = parsedRequest.type === 'EXPENSE' ? createExpenseSchema : createIncomeSchema;
     const data = schema.parse(parsedRequest.data);
     const record = parsedRequest.type === 'EXPENSE'
-      ? await expenseService.createExpense(userId, data)
-      : await incomeService.createIncome(userId, data);
+      ? await expenseService.createExpense(userId, data, 'ai')
+      : await incomeService.createIncome(userId, data, 'ai');
     return { type: parsedRequest.type, record };
   }
 }
