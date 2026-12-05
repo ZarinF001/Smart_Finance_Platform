@@ -31,6 +31,11 @@ const incomeSchema = new mongoose.Schema(
       maxlength: [250, 'Description cannot exceed 250 characters'],
       default: '',
     },
+    createdVia: {
+      type: String,
+      enum: ['manual', 'ai'],
+      default: 'manual',
+    },
   },
   {
     timestamps: true,

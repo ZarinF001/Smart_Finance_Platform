@@ -6,7 +6,7 @@ class IncomeService {
   /**
    * Create a new income record for an authenticated user
    */
-  async createIncome(userId, data) {
+  async createIncome(userId, data, createdVia = 'manual') {
     // 1. Validate that category exists and matches INCOME type
     const validatedCategory = await categoryService.validateCategory(
       data.category,
@@ -20,6 +20,7 @@ class IncomeService {
       category: validatedCategory,
       date: data.date ? new Date(data.date) : new Date(),
       description: data.description ? data.description.trim() : '',
+      createdVia,
     };
 
     const income = new Income(incomeData);

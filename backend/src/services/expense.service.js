@@ -6,7 +6,7 @@ class ExpenseService {
   /**
    * Create a new expense record for an authenticated user
    */
-  async createExpense(userId, data) {
+  async createExpense(userId, data, createdVia = 'manual') {
     // 1. Validate that category exists and matches EXPENSE type
     const validatedCategory = await categoryService.validateCategory(
       data.category,
@@ -21,6 +21,7 @@ class ExpenseService {
       date: data.date ? new Date(data.date) : new Date(),
       description: data.description ? data.description.trim() : '',
       paymentMethod: data.paymentMethod || 'cash',
+      createdVia,
     };
 
     const expense = new Expense(expenseData);
