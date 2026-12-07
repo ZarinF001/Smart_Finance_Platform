@@ -23,6 +23,9 @@ import ExpenseFormModal from '../components/transactions/ExpenseFormModal.jsx';
 import transactionService from '../services/transactionService.js';
 import budgetService from '../services/budgetService.js';
 import savingsGoalService from '../services/savingsGoalService.js';
+import reportService from '../services/reportService.js';
+import CashFlowTrendChart from '../components/reports/CashFlowTrendChart.jsx';
+import CategorySpendingPieChart from '../components/reports/CategorySpendingPieChart.jsx';
 import { formatBDT, formatDate } from '../utils/currency.js';
 
 export const DashboardPage = () => {
@@ -43,6 +46,7 @@ export const DashboardPage = () => {
   const [budgets, setBudgets] = useState([]);
   const [savingsGoals, setSavingsGoals] = useState([]);
   const [recentTransactions, setRecentTransactions] = useState([]);
+  const [chartData, setChartData] = useState({ monthlyTrends: [], categoryBreakdown: [] });
   const [isLoading, setIsLoading] = useState(true);
   const [transactionFilter, setTransactionFilter] = useState('ALL');
 
@@ -52,7 +56,7 @@ export const DashboardPage = () => {
 
   const loadFinancials = useCallback(async () => {
     try {
-      const [txRes, bSummaryRes, bListRes, goalsRes] = await Promise.all([
+      const [txRes, bSummaryRes, bListRes, goalsRes, reportVisRes] = await Promise.all([
         transactionService.getTransactions({
           limit: 6,
           sortBy: 'date',
@@ -61,6 +65,7 @@ export const DashboardPage = () => {
         budgetService.getBudgetSummary(),
         budgetService.getBudgets(),
         savingsGoalService.getGoals({ limit: 3 }),
+        reportService.getDashboardVisualizations({ timeframe: '6_months' }),
       ]);
 
       setSummary(txRes.meta?.summary || { totalIncome: 0, totalExpense: 0, netBalance: 0 });
@@ -76,6 +81,10 @@ export const DashboardPage = () => {
       );
       setBudgets(bListRes?.items || []);
       setSavingsGoals(goalsRes?.items || []);
+      setChartData({
+        monthlyTrends: reportVisRes?.monthlyTrends || [],
+        categoryBreakdown: reportVisRes?.categoryBreakdown || [],
+      });
     } catch {
       // Handled gracefully
     } finally {
@@ -226,6 +235,51 @@ export const DashboardPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Interactive Income, Expense & Category Spending Visualizations */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card
+          title="Monthly Income vs. Expense"
+          subtitle="6-month cash flow comparison from your recorded transactions"
+          action={
+            <Link
+              to="/reports"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700 flex items-center gap-0.5"
+            >
+              Reports & Statements <ArrowRight className="w-3 h-3" />
+            </Link>
+          }
+        >
+          {isLoading ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400">
+              Loading cash flow chart...
+            </div>
+          ) : (
+            <CashFlowTrendChart data={chartData.monthlyTrends} />
+          )}
+        </Card>
+
+        <Card
+          title="Category-Wise Spending Distribution"
+          subtitle="Expense breakdown across categories (last 6 months)"
+          action={
+            <Link
+              to="/expenses"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700 flex items-center gap-0.5"
+            >
+              Expenses <ArrowRight className="w-3 h-3" />
+            </Link>
+          }
+        >
+          {isLoading ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400">
+              Loading category distribution...
+            </div>
+          ) : (
+            <CategorySpendingPieChart data={chartData.categoryBreakdown} />
+          )}
+        </Card>
+      </div>
 
       {/* 2. Main Two-Column Architectural Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

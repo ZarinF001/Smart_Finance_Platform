@@ -9,6 +9,7 @@ import budgetRoutes from './budget.routes.js';
 import savingsGoalRoutes from './savingsGoal.routes.js';
 import assistantRoutes from './assistant.routes.js';
 import analysisRoutes from './analysis.routes.js';
+import reportRoutes from './report.routes.js';
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use('/budgets', budgetRoutes);
 router.use('/savings-goals', savingsGoalRoutes);
 router.use('/assistant', assistantRoutes);
 router.use('/analysis', analysisRoutes);
+router.use('/reports', reportRoutes);
 
 export default router;
