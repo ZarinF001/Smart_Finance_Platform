@@ -31,9 +31,38 @@ const starterMessages = [
   "Add an expense of ৳500 for Food & Dining",
   "Add an income of ৳10,000 for Salary",
   "Add an expense of ৳250 for Transportation",
+  "Zarin"
 ];
 
 const getChatStorageKey = (userId) => `assistant-chat-history:${userId}`;
+
+const createChatMessage = (role, text) => ({
+  role,
+  text,
+  at: new Date().toISOString(),
+});
+
+const formatMessageTime = (at) => {
+  if (!at) return "";
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const now = new Date();
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  const time = date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  if (sameDay) return time;
+  return `${date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  })}, ${time}`;
+};
 
 const loadChatHistory = (storageKey) => {
   try {
@@ -103,7 +132,7 @@ export const AssistantPage = () => {
       .filter((entry) => entry.role === "user" || entry.role === "assistant")
       .slice(-8)
       .map(({ role, text: oldText }) => ({ role, text: oldText }));
-    setMessages((current) => [...current, { role: "user", text }]);
+    setMessages((current) => [...current, createChatMessage("user", text)]);
     setMessage("");
     setPendingAction(null);
     setIsSending(true);
@@ -116,19 +145,18 @@ export const AssistantPage = () => {
       });
       setMessages((current) => [
         ...current,
-        { role: "assistant", text: result.reply },
+        createChatMessage("assistant", result.reply),
       ]);
       setPendingAction(result.pendingAction || null);
     } catch (error) {
       notify.error(error.message || "Could not contact the AI assistant.");
       setMessages((current) => [
         ...current,
-        {
-          role: "assistant",
-          text:
-            error.message ||
+        createChatMessage(
+          "assistant",
+          error.message ||
             "Could not contact the AI assistant. Please try again.",
-        },
+        ),
       ]);
     } finally {
       setIsSending(false);
@@ -146,10 +174,10 @@ export const AssistantPage = () => {
       const label = result.type === "EXPENSE" ? "Expense" : "Income";
       setMessages((current) => [
         ...current,
-        {
-          role: "assistant",
-          text: `${label} saved: ${formatBDT(result.record.amount)} for ${result.record.category}.`,
-        },
+        createChatMessage(
+          "assistant",
+          `${label} saved: ${formatBDT(result.record.amount)} for ${result.record.category}.`,
+        ),
       ]);
       setPendingAction(null);
       notify.success(`${label} added successfully`);
@@ -165,7 +193,7 @@ export const AssistantPage = () => {
     setPendingAction(null);
     setMessages((current) => [
       ...current,
-      { role: "assistant", text: "Entry cancelled. Nothing was saved." },
+      createChatMessage("assistant", "Entry cancelled. Nothing was saved."),
     ]);
   };
 
@@ -382,7 +410,9 @@ export const AssistantPage = () => {
                 </div>
               </div>
             )}
-            {messages.map((entry, index) => (
+            {messages.map((entry, index) => {
+              const messageTime = formatMessageTime(entry.at);
+              return (
               <div
                 key={entry.role + "-" + index}
                 className={
@@ -399,11 +429,27 @@ export const AssistantPage = () => {
                 <div
                   className={
                     entry.role === "user"
-                      ? "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-indigo-700 px-4 py-3 text-sm leading-relaxed text-white shadow-sm shadow-brand-900/10"
-                      : "max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-slate-200/80 bg-white px-4 py-3 text-sm leading-relaxed text-slate-700 shadow-sm"
+                      ? "flex max-w-[85%] flex-col items-end"
+                      : "flex max-w-[85%] flex-col items-start"
                   }
                 >
-                  {entry.text}
+                  <div
+                    className={
+                      entry.role === "user"
+                        ? "whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-indigo-700 px-4 py-3 text-sm leading-relaxed text-white shadow-sm shadow-brand-900/10"
+                        : "whitespace-pre-wrap rounded-2xl rounded-bl-md border border-slate-200/80 bg-white px-4 py-3 text-sm leading-relaxed text-slate-700 shadow-sm"
+                    }
+                  >
+                    {entry.text}
+                  </div>
+                  {messageTime && (
+                    <time
+                      dateTime={entry.at}
+                      className="mt-1 px-1 text-[10px] font-medium text-slate-400"
+                    >
+                      {messageTime}
+                    </time>
+                  )}
                 </div>
                 {entry.role === "user" && (
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-600">
@@ -411,7 +457,8 @@ export const AssistantPage = () => {
                   </span>
                 )}
               </div>
-            ))}
+            );
+            })}
             {isSending && (
               <div className="flex items-end gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
