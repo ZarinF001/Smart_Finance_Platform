@@ -13,6 +13,7 @@ import {
   WalletCards,
   Bot,
   BarChart3,
+  FileSpreadsheet,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -75,6 +76,11 @@ export const DashboardSidebar = ({ isOpen, onClose }) => {
           name: 'Financial Analysis',
           path: '/analysis',
           icon: BarChart3,
+        },
+        {
+          name: 'Reports & Statements',
+          path: '/reports',
+          icon: FileSpreadsheet,
         },
       ],
     },
